@@ -952,7 +952,11 @@ footer {
 
 /* ── CURSOR: custom cursor only for mouse devices ── */
 @media (hover: hover) and (pointer: fine) {
+<<<<<<< HEAD
   body, .hamburger, .form-submit, #scrollTop, .proj-expand, .video-lightbox-close { cursor: none; }
+=======
+  body, .hamburger, .form-submit, #scrollTop { cursor: none; }
+>>>>>>> f8bd6be7755738074350e62871c5bab300e32bae
 }
 @media (hover: none), (pointer: coarse) {
   #cursor, #cursor-ring, #cursor-text { display: none; }
