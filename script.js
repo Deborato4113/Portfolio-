@@ -439,6 +439,8 @@ function animateCounter(el) {
   const wrapper = document.querySelector('.projects-scroll-wrapper');
   const track   = document.getElementById('projectsTrack');
   if (!wrapper || !track) return;
+  // On phones the cards are stacked vertically (see CSS), so there's nothing to drag.
+  if (window.matchMedia('(max-width: 768px)').matches) return;
 
   let isDown = false, startX, scrollLeft;
 

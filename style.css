@@ -1040,3 +1040,28 @@ footer {
   color: var(--text); text-decoration: underline;
 }
 .form-error a:hover { color: var(--accent); }
+
+/* ── MOBILE POLISH ── */
+.hero-title .nowrap, .nowrap { white-space: nowrap; }   /* never split "e-commerce" / "real-time" at the hyphen */
+.contact-links a { gap: 16px; }
+.contact-link-meta { text-align: right; overflow-wrap: anywhere; }
+
+@media (max-width: 768px) {
+  /* Syne is very wide: size the headline so "e-commerce" always fits */
+  .hero-title { font-size: min(8.4vw, 60px); }
+  .hero-actions { gap: 10px; }
+
+  .skill-card, .cert-card { padding: 28px 22px; }
+
+  /* Projects: stack the cards vertically on phones instead of a sideways drag row */
+  .projects-scroll-wrapper { margin: 0; padding: 0; overflow: visible; cursor: default; }
+  .projects-scroll-track { flex-direction: column; width: 100%; padding: 0; gap: 20px; }
+  .proj-card { width: 100%; }
+  .proj-card:hover { transform: none; }
+  .proj-card-body { padding: 22px; }
+  .proj-scroll-hint { display: none; }
+
+  .contact-links a:hover { padding-left: 0; }
+  .contact-link-name { font-size: 16px; }
+  .resume-btn { padding: 16px 28px; }
+}
