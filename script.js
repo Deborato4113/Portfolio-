@@ -101,77 +101,148 @@ const FINE_POINTER = window.matchMedia('(hover: hover) and (pointer: fine)').mat
 })();
 
 /* ─────────────────────────────────────────────
-   3. HERO CANVAS  (animated particle mesh)
+   3. HERO 3D GLOBE  (canvas, no library)
 ───────────────────────────────────────────── */
-(function initCanvas() {
+(function initHero3D() {
+  // A lightweight 3D wireframe globe with an orbiting ring, drawn on a 2D
+  // canvas (no 3D library). It slowly rotates, tilts toward the mouse,
+  // pauses when the hero is off screen, and draws a single still frame
+  // for visitors who prefer reduced motion.
   const canvas = document.getElementById('heroCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const hero   = document.getElementById('hero');
+  if (!canvas || !hero) return;
+  const ctx   = canvas.getContext('2d');
+  const DPR   = Math.min(window.devicePixelRatio || 1, 2);
+  const small = window.matchMedia('(max-width: 768px)').matches;
+  const ACCENT = '200,240,96';
 
-  let W, H, particles = [];
-  const COUNT = 55;
+  // Points evenly spread on a sphere (Fibonacci lattice)
+  const N = small ? 240 : 480;
+  const pts = [];
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2;
+    const r = Math.sqrt(1 - y * y);
+    const t = golden * i;
+    pts.push([Math.cos(t) * r, y, Math.sin(t) * r]);
+  }
 
+  // Connect each point to its close neighbours once, so it reads as a mesh
+  const spacing = Math.sqrt((4 * Math.PI) / N);
+  const maxD2   = Math.pow(spacing * 1.45, 2);
+  const edges   = [];
+  for (let i = 0; i < N; i++) {
+    for (let j = i + 1; j < N; j++) {
+      const dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1], dz = pts[i][2] - pts[j][2];
+      if (dx * dx + dy * dy + dz * dz < maxD2) edges.push(i, j);
+    }
+  }
+
+  // Orbit ring particles
+  const RING = small ? 40 : 70;
+  const ring = [];
+  for (let i = 0; i < RING; i++) ring.push((i / RING) * Math.PI * 2);
+
+  let W, H, cx, cy, R;
   function resize() {
-    W = canvas.width  = canvas.offsetWidth;
-    H = canvas.height = canvas.offsetHeight;
+    W = canvas.offsetWidth; H = canvas.offsetHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (small) { R = W * 0.36; cx = W * 0.72; cy = H * 0.2; }
+    else       { R = Math.min(W * 0.21, H * 0.34); cx = W * 0.76; cy = H * 0.45; }
   }
   resize();
   window.addEventListener('resize', resize);
 
-  class Particle {
-    constructor() { this.reset(); }
-    reset() {
-      this.x  = Math.random() * W;
-      this.y  = Math.random() * H;
-      this.vx = (Math.random() - 0.5) * 0.35;
-      this.vy = (Math.random() - 0.5) * 0.35;
-      this.r  = Math.random() * 1.5 + 0.5;
-      this.a  = Math.random() * 0.4 + 0.1;
-    }
-    update() {
-      this.x += this.vx; this.y += this.vy;
-      if (this.x < 0 || this.x > W) this.vx *= -1;
-      if (this.y < 0 || this.y > H) this.vy *= -1;
-    }
-    draw() {
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(200,240,96,${this.a})`;
-      ctx.fill();
-    }
+  let rotY = 0.6, tiltX = 0.35, tiltY = 0, targetX = 0.35, targetY = 0, ringT = 0;
+  if (FINE_POINTER && !small) {
+    window.addEventListener('mousemove', e => {
+      targetY = (e.clientX / window.innerWidth  - 0.5) * 0.6;
+      targetX = 0.35 + (e.clientY / window.innerHeight - 0.5) * 0.4;
+    }, { passive: true });
   }
 
-  for (let i = 0; i < COUNT; i++) particles.push(new Particle());
+  const proj = new Float32Array(N * 3);
+  const FOV  = 2.8;
+  const fade = small ? 0.55 : 1;
 
-  function connect() {
-    for (let i = 0; i < COUNT; i++) {
-      for (let j = i + 1; j < COUNT; j++) {
-        const dx = particles[i].x - particles[j].x;
-        const dy = particles[i].y - particles[j].y;
-        const d  = Math.sqrt(dx * dx + dy * dy);
-        if (d < 120) {
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = `rgba(200,240,96,${0.06 * (1 - d / 120)})`;
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
-        }
-      }
-    }
+  function project(x, y, z, ay, ax, out, k) {
+    // rotate around Y, then X
+    const cosY = Math.cos(ay), sinY = Math.sin(ay);
+    const x1 = x * cosY + z * sinY, z1 = -x * sinY + z * cosY;
+    const cosX = Math.cos(ax), sinX = Math.sin(ax);
+    const y2 = y * cosX - z1 * sinX, z2 = y * sinX + z1 * cosX;
+    const f = FOV / (FOV - z2);
+    out[k] = cx + x1 * R * f; out[k + 1] = cy + y2 * R * f; out[k + 2] = (z2 + 1) / 2; // depth 0 (back) → 1 (front)
   }
 
   function frame() {
     ctx.clearRect(0, 0, W, H);
-    particles.forEach(p => { p.update(); p.draw(); });
-    connect();
-  }
-  if (REDUCED) { frame(); return; }
+    tiltX += (targetX - tiltX) * 0.05;
+    tiltY += (targetY - tiltY) * 0.05;
+    const ay = rotY + tiltY;
 
-  (function loop() {
+    // soft glow behind the globe
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6);
+    g.addColorStop(0, `rgba(${ACCENT},${0.07 * fade})`);
+    g.addColorStop(1, `rgba(${ACCENT},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - R * 1.6, cy - R * 1.6, R * 3.2, R * 3.2);
+
+    for (let i = 0; i < N; i++) project(pts[i][0], pts[i][1], pts[i][2], ay, tiltX, proj, i * 3);
+
+    // mesh lines, batched into depth bands so there are only a few draw calls
+    const BANDS = 4;
+    ctx.lineWidth = 0.6;
+    for (let band = 0; band < BANDS; band++) {
+      ctx.beginPath();
+      for (let e = 0; e < edges.length; e += 2) {
+        const a = edges[e] * 3, b = edges[e + 1] * 3;
+        const d = (proj[a + 2] + proj[b + 2]) / 2;
+        if (Math.min(BANDS - 1, Math.floor(d * BANDS)) !== band) continue;
+        ctx.moveTo(proj[a], proj[a + 1]);
+        ctx.lineTo(proj[b], proj[b + 1]);
+      }
+      ctx.strokeStyle = `rgba(${ACCENT},${(0.025 + 0.11 * (band / (BANDS - 1))) * fade})`;
+      ctx.stroke();
+    }
+
+    // points
+    for (let i = 0; i < N; i++) {
+      const k = i * 3, d = proj[k + 2];
+      ctx.fillStyle = `rgba(${ACCENT},${(0.12 + 0.6 * d * d) * fade})`;
+      const s = 0.5 + 1.5 * d;
+      ctx.fillRect(proj[k] - s / 2, proj[k + 1] - s / 2, s, s);
+    }
+
+    // orbit ring on a tilted plane
+    const tmp = [0, 0, 0];
+    for (let i = 0; i < RING; i++) {
+      const t = ring[i] + ringT;
+      const x = Math.cos(t) * 1.32, z = Math.sin(t) * 1.32, y = Math.sin(t) * 0.3;
+      project(x, y, z, ay * 0.4 + 0.3, tiltX + 0.25, tmp, 0);
+      const d = tmp[2];
+      ctx.fillStyle = `rgba(${ACCENT},${(0.08 + 0.5 * d) * fade})`;
+      ctx.beginPath();
+      ctx.arc(tmp[0], tmp[1], 0.6 + 1.6 * d, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  if (REDUCED) { frame(); window.addEventListener('resize', frame); return; }
+
+  let running = false, raf = 0;
+  function loop() {
+    rotY  += 0.0022;
+    ringT += 0.004;
     frame();
-    requestAnimationFrame(loop);   // browsers pause rAF in hidden tabs automatically
-  })();
+    raf = requestAnimationFrame(loop);
+  }
+  // Only animate while the hero is visible
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !running) { running = true; loop(); }
+    else if (!entry.isIntersecting && running) { running = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0 }).observe(hero);
 })();
 
 /* ─────────────────────────────────────────────
