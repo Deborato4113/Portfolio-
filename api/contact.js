@@ -26,10 +26,25 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { name, email, message } = req.body || {};
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const name    = String(body.name    || '').trim();
+    const email   = String(body.email   || '').trim();
+    const message = String(body.message || '').trim();
+
+    // Honeypot: real visitors never see this field, so anything in it is a bot.
+    // Reply "ok" so the bot moves on, but don't send an email.
+    if (body.company) {
+      return res.status(200).json({ ok: true });
+    }
 
     if (!name || !email || !message) {
       return res.status(400).json({ error: 'Missing required fields' });
+    }
+    if (name.length > 100 || email.length > 200 || message.length > 5000) {
+      return res.status(400).json({ error: 'Field too long' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Invalid email' });
     }
 
     const RESEND_API_KEY = process.env.RESEND_API_KEY;
@@ -44,7 +59,7 @@ export default async function handler(req, res) {
       from: `Portfolio Contact Form <${FROM}>`,
       to: [TO],
       reply_to: email,
-      subject: `New portfolio message from ${name}`,
+      subject: `New portfolio message from ${name.replace(/[\r\n]+/g, ' ')}`,
       html: `
         <div style="font-family: sans-serif; line-height: 1.6;">
           <h2>New message from your portfolio site</h2>

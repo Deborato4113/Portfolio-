@@ -302,6 +302,8 @@ function animateCounter(el) {
 
   function toggle() {
     const isOpen = btn.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(isOpen));
+    btn.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
     menu.style.display = isOpen ? 'flex' : 'none';
     setTimeout(() => { if (isOpen) menu.classList.add('open'); }, 10);
     document.body.style.overflow = isOpen ? 'hidden' : '';
@@ -312,6 +314,8 @@ function animateCounter(el) {
   document.querySelectorAll('.mob-link').forEach(l => {
     l.addEventListener('click', () => {
       btn.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-label', 'Open menu');
       menu.classList.remove('open');
       setTimeout(() => { menu.style.display = 'none'; }, 400);
       document.body.style.overflow = '';
@@ -419,51 +423,64 @@ function animateCounter(el) {
   const form    = document.getElementById('contactForm');
   const success = document.getElementById('formSuccess');
   const errorEl = document.getElementById('formError');
+  const mailto  = document.getElementById('formMailto');
   if (!form) return;
 
-  // This calls the serverless function at /api/contact.js, which uses the
-  // Resend API to send the email. That function only runs when this site is
-  // deployed on Vercel with a RESEND_API_KEY set — see api/contact.js for
-  // full setup instructions.
   const ENDPOINT = '/api/contact';
+  const MY_EMAIL = 'deboratochaudhury2023@gmail.com';
+  const btn      = form.querySelector('.form-submit');
+  const btnText  = btn.querySelector('.form-submit-text');
+
+  function setBusy(busy) {
+    btn.disabled = busy;
+    btnText.textContent = busy ? 'Sending…' : 'Send Message';
+  }
+
+  // If the API can't send, offer the same message pre-filled in the visitor's email app.
+  function showFallback(p) {
+    const subject = `Portfolio message from ${p.name}`;
+    const body    = `${p.message}\n\n— ${p.name} (${p.email})`;
+    mailto.href = `mailto:${MY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    errorEl.style.display = 'block';
+  }
 
   form.addEventListener('submit', e => {
     e.preventDefault();
-    const btn = form.querySelector('.form-submit');
-    btn.textContent = 'Sending…';
-    btn.disabled    = true;
-    if (errorEl) errorEl.style.display = 'none';
+    errorEl.style.display = 'none';
+    success.style.display = 'none';
 
     const payload = {
-      name:    form.querySelector('[name="name"]').value,
-      email:   form.querySelector('[name="email"]').value,
-      message: form.querySelector('[name="message"]').value
+      name:    form.querySelector('[name="name"]').value.trim(),
+      email:   form.querySelector('[name="email"]').value.trim(),
+      message: form.querySelector('[name="message"]').value.trim(),
+      company: form.querySelector('[name="company"]').value   // honeypot
     };
+
+    // Bot filled the hidden field: pretend it worked, send nothing.
+    if (payload.company) {
+      form.reset();
+      success.style.display = 'block';
+      return;
+    }
+
+    setBusy(true);
+    const ctrl  = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
 
     fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
     })
-      .then(res => {
-        if (!res.ok) throw new Error('Request failed');
-        return res.json();
-      })
+      .then(res => { if (!res.ok) throw new Error('Request failed'); return res.json(); })
       .then(() => {
         form.reset();
-        btn.textContent = 'Send Message';
-        btn.disabled    = false;
         success.style.display = 'block';
-        setTimeout(() => { success.style.display = 'none'; }, 5000);
+        setTimeout(() => { success.style.display = 'none'; }, 6000);
       })
-      .catch(() => {
-        btn.textContent = 'Send Message';
-        btn.disabled    = false;
-        if (errorEl) {
-          errorEl.style.display = 'block';
-          setTimeout(() => { errorEl.style.display = 'none'; }, 5000);
-        }
-      });
+      .catch(() => showFallback(payload))
+      .finally(() => { clearTimeout(timer); setBusy(false); });
   });
 })();
 

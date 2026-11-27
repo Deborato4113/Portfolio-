@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://deboratochaudhury.vercel.app/sitemap.xml
