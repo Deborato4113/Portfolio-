@@ -10,6 +10,9 @@
 
 'use strict';
 
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE_POINTER = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 /* ─────────────────────────────────────────────
    1. PRELOADER
 ───────────────────────────────────────────── */
@@ -18,6 +21,16 @@
   const preBar    = document.getElementById('preloader-bar');
   const preloader = document.getElementById('preloader');
   if (!preloader) return;
+
+  // Show the full loading animation only once per session
+  let seen = false;
+  try { seen = sessionStorage.getItem('preloaded') === '1'; } catch (_) {}
+  if (seen || REDUCED) {
+    preloader.style.display = 'none';
+    setTimeout(startScrambles, 0);
+    return;
+  }
+  try { sessionStorage.setItem('preloaded', '1'); } catch (_) {}
 
   let count = 0;
   const tick = setInterval(() => {
@@ -52,7 +65,7 @@
   const dot  = document.getElementById('cursor');
   const ring = document.getElementById('cursor-ring');
   const txt  = document.getElementById('cursor-text');
-  if (!dot) return;
+  if (!dot || !FINE_POINTER) return;
 
   let mx = -100, my = -100;
   let rx = -100, ry = -100;
@@ -148,11 +161,16 @@
     }
   }
 
-  (function animate() {
+  function frame() {
     ctx.clearRect(0, 0, W, H);
     particles.forEach(p => { p.update(); p.draw(); });
     connect();
-    requestAnimationFrame(animate);
+  }
+  if (REDUCED) { frame(); return; }
+
+  (function loop() {
+    frame();
+    requestAnimationFrame(loop);   // browsers pause rAF in hidden tabs automatically
   })();
 })();
 
@@ -183,6 +201,7 @@ function scrambleElement(el, delay = 0) {
 }
 
 function startScrambles() {
+  if (REDUCED) return;
   document.querySelectorAll('.scramble-word').forEach((el, i) => scrambleElement(el, i * 180));
 }
 
@@ -230,7 +249,7 @@ function animateCounter(el) {
 ───────────────────────────────────────────── */
 (function initParallax() {
   const bgText = document.getElementById('heroBgText');
-  if (!bgText) return;
+  if (!bgText || REDUCED) return;
   window.addEventListener('scroll', () => {
     bgText.style.transform = `translate(-50%, calc(-50% + ${window.scrollY * 0.28}px))`;
   }, { passive: true });
@@ -304,6 +323,7 @@ function animateCounter(el) {
    11. 3D TILT ON SKILL CARDS
 ───────────────────────────────────────────── */
 (function initTilt() {
+  if (REDUCED) return;
   document.querySelectorAll('[data-tilt]').forEach(card => {
     card.addEventListener('mousemove', e => {
       const { left, top, width, height } = card.getBoundingClientRect();
@@ -323,6 +343,7 @@ function animateCounter(el) {
    12. MAGNETIC BUTTONS
 ───────────────────────────────────────────── */
 (function initMagnetic() {
+  if (REDUCED || !FINE_POINTER) return;
   document.querySelectorAll('.magnetic').forEach(el => {
     el.addEventListener('mousemove', e => {
       const { left, top, width, height } = el.getBoundingClientRect();
@@ -450,9 +471,11 @@ function animateCounter(el) {
    16. CLICK SOUND  (subtle tick)
 ───────────────────────────────────────────── */
 (function initSound() {
+  let ctx = null;
   function playTick() {
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.connect(gain); gain.connect(ctx.destination);
