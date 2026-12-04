@@ -230,7 +230,7 @@
 
         <div class="about-stats">
           <div class="stat-item reveal">
-            <div class="stat-num counter" data-target="3">0</div>
+            <div class="stat-num counter" data-target="4">0</div>
             <div class="stat-label">Projects Live</div>
           </div>
           <div class="stat-item reveal reveal-delay-1">
@@ -304,13 +304,33 @@
 
         <div class="proj-card reveal">
           <div class="proj-card-preview">
+            <video class="proj-video" muted loop playsinline preload="none" poster="media/pulsesync-poster.jpg" aria-label="PulseSync demo video">
+              <source src="media/pulsesync-demo.mp4" type="video/mp4">
+            </video>
+            <button type="button" class="proj-expand" data-video="media/pulsesync-demo" data-poster="media/pulsesync-poster.jpg" aria-label="Watch the full PulseSync demo">&#9654; Watch full demo</button>
+          </div>
+          <div class="proj-card-body">
+            <div class="proj-card-num">01</div>
+            <div class="proj-card-name">PulseSync — Patient <span class="nowrap">Follow-up</span> Platform</div>
+            <div class="proj-card-stack">Next.js · React · Tailwind CSS · Node.js · Express.js · MongoDB Atlas · node-cron · JWT · Resend · OpenAPI</div>
+            <ul class="proj-metrics"><li>175+ automated tests</li><li>4 staff roles</li><li>JWT + 2FA</li></ul>
+            <p class="proj-card-desc">Multi-clinic scheduling and follow-up platform with role-based access for admin, doctor, reception and accounts: automated reminders, no-show flagging, one-tap daily actions with undo, GST invoicing, payments and analytics. JWT auth with 2FA, per-clinic data isolation, rate limiting and encrypted backups, an OpenAPI-documented REST API and an auto-resetting public demo. Express on Render, Next.js on Vercel.</p>
+            <div class="proj-card-links">
+              <a href="https://github.com/Deborato4113/healthcare-followup-system" target="_blank" rel="noopener" class="proj-btn">GitHub ↗</a>
+              <a href="https://healthcare-followup-system.vercel.app" target="_blank" rel="noopener" class="proj-btn proj-btn-accent">Live ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="proj-card reveal reveal-delay-1">
+          <div class="proj-card-preview">
             <video class="proj-video" muted loop playsinline preload="none" poster="media/letsyap-poster.jpg" aria-label="Let's Yap demo video">
               <source src="media/letsyap-demo.mp4" type="video/mp4">
             </video>
             <button type="button" class="proj-expand" data-video="media/letsyap-demo" data-poster="media/letsyap-poster.jpg" aria-label="Watch the full Let's Yap demo">&#9654; Watch full demo</button>
           </div>
           <div class="proj-card-body">
-            <div class="proj-card-num">01</div>
+            <div class="proj-card-num">02</div>
             <div class="proj-card-name">Let's Yap — Real-Time Chat App</div>
             <div class="proj-card-stack">Next.js · React · Node.js · Socket.IO · WebRTC · MySQL · AWS RDS · Tailwind CSS</div>
             <ul class="proj-metrics"><li>&lt;100 ms message delivery</li><li>1:1 &amp; group chats</li><li>Voice &amp; video calls</li></ul>
@@ -322,7 +342,7 @@
           </div>
         </div>
 
-        <div class="proj-card reveal reveal-delay-1">
+        <div class="proj-card reveal reveal-delay-2">
           <div class="proj-card-preview">
             <video class="proj-video" muted loop playsinline preload="none" poster="media/taraknath-poster.jpg" aria-label="Taraknath Engineering demo video">
               <source src="media/taraknath-demo.mp4" type="video/mp4">
@@ -330,7 +350,7 @@
             <button type="button" class="proj-expand" data-video="media/taraknath-demo" data-poster="media/taraknath-poster.jpg" aria-label="Watch the full Taraknath Engineering demo">&#9654; Watch full demo</button>
           </div>
           <div class="proj-card-body">
-            <div class="proj-card-num">02</div>
+            <div class="proj-card-num">03</div>
             <div class="proj-card-name">Industrial Engineering <span class="nowrap">E-Commerce</span> Platform</div>
             <div class="proj-card-stack">Next.js · React · Node.js · Tailwind CSS · Prisma · MySQL · NextAuth · Firebase Auth · Razorpay · Resend</div>
             <ul class="proj-metrics"><li>30+ products</li><li>6 categories</li><li>Razorpay checkout</li></ul>
@@ -341,7 +361,7 @@
           </div>
         </div>
 
-        <div class="proj-card reveal reveal-delay-2">
+        <div class="proj-card reveal reveal-delay-3">
           <div class="proj-card-preview">
             <video class="proj-video" muted loop playsinline preload="none" poster="media/nexusai-poster.jpg" aria-label="NexusAI demo video">
               <source src="media/nexusai-demo.mp4" type="video/mp4">
@@ -349,7 +369,7 @@
             <button type="button" class="proj-expand" data-video="media/nexusai-demo" data-poster="media/nexusai-poster.jpg" aria-label="Watch the full NexusAI demo">&#9654; Watch full demo</button>
           </div>
           <div class="proj-card-body">
-            <div class="proj-card-num">03</div>
+            <div class="proj-card-num">04</div>
             <div class="proj-card-name">NexusAI — AI News Platform</div>
             <div class="proj-card-stack">React (Vite) · Python · FastAPI · MongoDB Atlas (PyMongo) · Groq LLM API · Firebase Auth · JWT · Pydantic · Docker</div>
             <ul class="proj-metrics"><li>Cited-sources AI agent</li><li>AI summaries &amp; bias flags</li><li>65 translation languages</li></ul>

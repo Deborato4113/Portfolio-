@@ -685,8 +685,8 @@ section { padding: 120px 48px; }
 }
 .cert-card .proj-btn { align-self: flex-start; margin-top: auto; }
 
-/* On typical desktop widths, show all 3 project cards fully — no horizontal
-   scroll dependency on zoom level or exact viewport width. */
+/* On typical desktop widths, show all 4 project cards fully in a 2×2 grid —
+   no horizontal scroll dependency on zoom level or exact viewport width. */
 @media (min-width: 1180px) {
   .projects-scroll-wrapper {
     overflow: visible;
@@ -696,7 +696,7 @@ section { padding: 120px 48px; }
   }
   .projects-scroll-track {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     width: 100%;
     padding-right: 0;
     padding-bottom: 0;
