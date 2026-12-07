@@ -651,6 +651,7 @@ section { padding: 120px 48px; }
   grid-template-columns: repeat(2, 1fr);
   gap: 2px;
 }
+.cert-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .cert-card {
   background: var(--bg2);
   padding: 36px;
