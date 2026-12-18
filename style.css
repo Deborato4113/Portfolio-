@@ -529,6 +529,8 @@ section { padding: 120px 48px; }
   color: var(--muted); letter-spacing: 0.05em;
   transition: all 0.2s ease;
 }
+/* full-width skills card, so the last row never leaves empty cells */
+.skill-card-wide { grid-column: 1 / -1; }
 .skill-card:hover .skill-tag {
   border-color: rgba(200,240,96,0.3);
   color: var(--text);
